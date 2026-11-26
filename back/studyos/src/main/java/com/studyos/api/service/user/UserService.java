@@ -42,11 +42,13 @@ public class UserService {
             throw new BusinessRuleException("O e-mail informado já está cadastrado.");
         }
 
+        UserRole targetRole = request.role() != null ? request.role() : UserRole.STUDENT;
+
         User user = User.builder()
                 .name(request.name())
                 .email(request.email())
                 .password(request.password())
-                .role(UserRole.STUDENT)
+                .role(targetRole)
                 .active(true)
                 .mentor(null)
                 .level(1)

@@ -5,6 +5,7 @@ import com.studyos.api.dto.auth.request.LoginRequest;
 import com.studyos.api.dto.auth.response.AuthResponse;
 import com.studyos.api.dto.user.request.UserRegisterRequest;
 import com.studyos.api.dto.user.response.UserResponse;
+import com.studyos.api.model.enums.UserRole;
 import com.studyos.api.service.auth.AuthService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -66,6 +68,32 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.user.id").value(1))
                 .andExpect(jsonPath("$.user.name").value("Alexandre Dev"))
                 .andExpect(jsonPath("$.user.email").value("alexandre@studyos.com"));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/register - Deve aceitar o campo role no cadastro")
+    void shouldRegisterUserWithExplicitRole() throws Exception {
+        UserResponse userResponse = new UserResponse(2L, "Prof Banca", "prof.banca@studyos.com", 1, 0L, 0, 0, UserRole.MENTOR, null, true);
+        AuthResponse authResponse = AuthResponse.of("mock-jwt-token-mentor", userResponse);
+
+        when(authService.register(argThat(req -> req != null && req.role() == UserRole.MENTOR)))
+                .thenReturn(authResponse);
+
+        String jsonPayload = """
+                {
+                    "name": "Prof Banca",
+                    "email": "prof.banca@studyos.com",
+                    "password": "password123",
+                    "role": "MENTOR"
+                }
+                """;
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").value("mock-jwt-token-mentor"))
+                .andExpect(jsonPath("$.user.role").value("MENTOR"));
     }
 
     @Test

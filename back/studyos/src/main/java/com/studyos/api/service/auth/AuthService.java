@@ -18,6 +18,7 @@ import com.studyos.api.exception.custom.ResourceNotFoundException;
 import com.studyos.api.exception.custom.UnauthorizedException;
 import com.studyos.api.model.User;
 import com.studyos.api.model.enums.NotificationType;
+import com.studyos.api.model.enums.UserRole;
 import com.studyos.api.repository.user.UserRepository;
 import com.studyos.api.service.notification.NotificationService;
 import com.studyos.api.service.user.UserService;
@@ -71,7 +72,15 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(UserRegisterRequest request) {
-        UserResponse registered = userService.register(request);
+        UserRole role = request.role() != null ? request.role() : UserRole.STUDENT;
+        UserRegisterRequest normalizedRequest = new UserRegisterRequest(
+                request.name(),
+                request.email(),
+                request.password(),
+                role
+        );
+
+        UserResponse registered = userService.register(normalizedRequest);
         User user = userRepository.findById(registered.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado."));
 

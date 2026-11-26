@@ -105,22 +105,55 @@ class RoleAndAccessControlTest {
     }
 
     @Test
-    @DisplayName("Cenário 1: Cadastro público ignora 'role' no payload e sempre cria STUDENT ativo")
-    void testPublicRegistrationAlwaysCreatesStudent() throws Exception {
-        String payload = """
+    @DisplayName("Cenário 1: Cadastro público usa STUDENT como padrão quando 'role' é omitido e permite escolher role quando informada")
+    void testPublicRegistrationAllowsChoosingRoleAndDefaultsToStudent() throws Exception {
+        long ts = System.currentTimeMillis();
+
+        String defaultPayload = """
                 {
-                    "name": "Tentativa Hacker",
-                    "email": "hacker.%d@studyos.com",
-                    "password": "SenhaSegura@123",
-                    "role": "ADMIN"
+                    "name": "Aluno Padrao",
+                    "email": "aluno.padrao.%d@studyos.com",
+                    "password": "SenhaSegura@123"
                 }
-                """.formatted(System.currentTimeMillis());
+                """.formatted(ts);
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
+                        .content(defaultPayload))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.user.role").value("STUDENT"))
+                .andExpect(jsonPath("$.user.active").value(true));
+
+        String mentorPayload = """
+                {
+                    "name": "Mentor Demo Banca",
+                    "email": "mentor.banca.%d@studyos.com",
+                    "password": "SenhaSegura@123",
+                    "role": "MENTOR"
+                }
+                """.formatted(ts);
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mentorPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.role").value("MENTOR"))
+                .andExpect(jsonPath("$.user.active").value(true));
+
+        String adminPayload = """
+                {
+                    "name": "Admin Demo Banca",
+                    "email": "admin.banca.%d@studyos.com",
+                    "password": "SenhaSegura@123",
+                    "role": "ADMIN"
+                }
+                """.formatted(ts);
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(adminPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.role").value("ADMIN"))
                 .andExpect(jsonPath("$.user.active").value(true));
     }
 

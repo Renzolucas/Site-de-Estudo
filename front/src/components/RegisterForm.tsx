@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { registerUser, type UserProfileResponse } from "../services/api";
+import { registerUser, type UserProfileResponse, type UserRole } from "../services/api";
 
 interface RegisterFormProps {
   onSuccess: (user: UserProfileResponse) => void;
@@ -17,6 +17,7 @@ interface FormErrors {
 export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRole>("STUDENT");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -79,6 +80,7 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
+        role,
       });
 
       setIsLoading(false);
@@ -167,6 +169,30 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
           />
         </div>
         {errors.email && <p className="text-xs text-red-400 mt-1 pl-1">{errors.email}</p>}
+      </div>
+
+      {/* Perfil de Acesso */}
+      <div>
+        <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+          Perfil de Acesso
+        </label>
+        <div className="relative">
+          <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </span>
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as UserRole)}
+            className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl text-sm text-slate-200 bg-slate-950/60 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 hover:border-slate-700 transition-all outline-none cursor-pointer"
+            disabled={isLoading}
+          >
+            <option value="STUDENT">Estudante (STUDENT)</option>
+            <option value="MENTOR">Professor / Mentor (MENTOR)</option>
+            <option value="ADMIN">Administrador (ADMIN)</option>
+          </select>
+        </div>
       </div>
 
       {/* Senha */}

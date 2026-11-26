@@ -343,6 +343,7 @@ export interface UserRegisterPayload {
   name: string;
   email: string;
   password: string;
+  role?: UserRole;
 }
 
 export interface UserLoginPayload {
@@ -738,6 +739,7 @@ export async function registerUser(userData: UserRegisterPayload): Promise<AuthR
     name: userData.name.trim(),
     email: userData.email.trim().toLowerCase(),
     password: userData.password,
+    role: userData.role ?? 'STUDENT',
   };
 
   try {
