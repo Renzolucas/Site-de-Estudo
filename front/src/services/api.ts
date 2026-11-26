@@ -5,7 +5,7 @@
 
 export const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) 
   ? import.meta.env.VITE_API_URL 
-  : 'https://backend-studyos-production.up.railway.app';
+  : 'https://backend-studyos-production.up.railway.app/api/v1';
 
 export const DEFAULT_USER_ID = 1;
 
